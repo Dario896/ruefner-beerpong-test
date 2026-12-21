@@ -1165,3 +1165,44 @@ body:not(:has(.game-screen)){
  border-color:transparent;
 }
 .live-stats-close{border-color:var(--champagne-outline);box-shadow:0 0 7px #e9b75b25}
+
+/* Gold-frame table trial — alternate tabletop artwork and neutral gold controls.
+   Identical matchstack geometry, cup assets, formations and hit areas. */
+:root{--neon-table:url("assets/neon/table-gold.webp?v=1")}
+.game-screen .game-actions .action-icon:not(.island-on),
+.game-screen .game-actions .action-icon[onclick="deathCup()"]:not(.island-on),
+.game-screen .game-actions .action-icon[onclick="undoShot()"]:not(.island-on),
+.game-screen .game-exit,
+.game-screen .matchstack .live-stats-tab{
+ background:radial-gradient(ellipse at 50% 5%,#405874 0%,#293d55 52%,#1c3045 100%);
+ border-color:var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #f1d79d26,0 0 6px #e9b75b30,0 2px 6px #0007;
+ color:#f4f6fa;
+}
+.game-screen .game-actions .action-icon .match-ui-icon,
+.game-screen .matchstack .live-stats-tab .match-icon-stats{
+ filter:brightness(1.14) drop-shadow(0 1px 2px #0006);
+}
+.game-screen .game-actions .action-icon .match-icon-trick{
+ filter:brightness(1.30) drop-shadow(0 1px 2px #0004);
+}
+/* Keep the active Island declaration distinct and don't hide the team-state colours. */
+.game-screen .game-actions .action-icon.island-on{
+ border-color:#ffe1a0;
+ background:linear-gradient(145deg,#786039,#40351f);
+ box-shadow:0 0 0 2px #ffd57755,0 0 7px #f3c56866;
+}
+.game-screen .game-actions .action-icon:focus-visible,
+.game-screen .game-exit:focus-visible,
+.game-screen .matchstack .live-stats-tab:focus-visible{
+ outline:2px solid #fff0c1;outline-offset:2px;
+}
+.game-screen .fullscreen-status{
+ border-color:var(--champagne-line);background:#20354be8;
+}
+.rerack-backdrop .formation-choice{
+ background:radial-gradient(ellipse at 50% 10%,#2c435e,#152739);
+ border-color:var(--champagne-outline);
+}
+.rerack-backdrop .formation-choice:hover,
+.rerack-backdrop .formation-choice:focus-visible{border-color:var(--champagne-light)}
