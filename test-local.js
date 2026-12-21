@@ -3,7 +3,7 @@
 if (!window.RUEFNER_SUPABASE?.url) {
   profiles = function () {
     const ps=db.players.filter(p=>!p.isDeleted);
-    return `<div class="section"><h2>🧪 Lokale Testspieler</h2><p class="muted">Nur auf diesem Gerät gespeichert. Keine Online-Anmeldung nötig.</p></div><div class="panel"><div class="field"><label>Neuer Testspieler</label><input id="testPlayerName" maxlength="35" placeholder="z. B. Testspieler 1"></div>${btn('＋ Spieler erstellen','addLocalTestPlayer()')}</div><div class="profile-directory">${ps.map(p=>`<button class="profile-list-card" onclick="selectLocalTestPlayer('${esc(p.id)}')">${avatar(p.id)}<span class="profile-list-name">${esc(p.name)} ${db.current===p.id?'✓':''}</span><span class="profile-list-arrow">›</span></button>`).join('')}</div>`;
+    return `<div class="section"><h2 class="section-icon-title">${appIcon('profiles')} Lokale Testspieler</h2><p class="muted">Nur auf diesem Gerät gespeichert. Keine Online-Anmeldung nötig.</p></div><div class="panel"><div class="field"><label>Neuer Testspieler</label><input id="testPlayerName" maxlength="35" placeholder="z. B. Testspieler 1"></div>${btn('＋ Spieler erstellen','addLocalTestPlayer()')}</div><div class="profile-directory">${ps.map(p=>`<button class="profile-list-card" onclick="selectLocalTestPlayer('${esc(p.id)}')">${avatar(p.id)}<span class="profile-list-name">${esc(p.name)} ${db.current===p.id?'✓':''}</span><span class="profile-list-arrow">›</span></button>`).join('')}</div>`;
   };
   window.addLocalTestPlayer=function(){
     const field=document.getElementById('testPlayerName');const n=field?.value.trim();
@@ -20,6 +20,6 @@ if (!window.RUEFNER_SUPABASE?.url) {
   onlineDirectoryLoaded=true; onlineDirectoryLoading=false; onlineDirectoryError='';
   cloudResultsLoaded=true; cloudResultsLoading=false; cloudResultsError='';
   plLoaded=true; plLoading=false; plError='';
-  friendship=function(){return `<div class="section"><h2>🏓 Freundschaftsspiel · Test</h2></div><div class="panel">${pairPicker()}${btn('Spiel starten','startFriendly()')}</div>`;};
+  friendship=function(){return `<div class="section"><h2 class="section-icon-title">${appIcon('friendship')} Freundschaftsspiel · Test</h2></div><div class="panel">${pairPicker()}${btn('Spiel starten','startFriendly()')}</div>`;};
   render();
 }

@@ -3,8 +3,8 @@
   "short_name": "Rüfner Pong",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#101b25",
-  "theme_color": "#101b25",
+  "background_color": "#101b29",
+  "theme_color": "#101b29",
   "icons": [
     {
       "src": "icon-192.png",

@@ -16,7 +16,7 @@ else {
    const {data:profile,error:pe}=await client.from('player_profiles').select('username,is_admin,is_blocked,is_deleted').eq('id',user.id).single();
    if(pe||!profile){status('Angemeldet, aber Profil nicht lesbar. Bitte Administrator kontaktieren.');$('account-name').textContent='Anmeldung aktiv.';return;}
    if(profile.is_blocked||profile.is_deleted){await client.auth.signOut();status('Dieses Konto ist gesperrt.');return;}
-   $('account-name').textContent=`${profile.username} · ${profile.is_admin?'👑 Administrator':'Spieler'}`;
+   $('account-name').replaceChildren(document.createTextNode(profile.username+' · '),...(profile.is_admin?[iconNode('settings'),document.createTextNode(' Administrator')]:[document.createTextNode('Spieler')]));
    if(user.user_metadata?.ruefner_password_change_required){
     const next=prompt('Dein Passwort wurde zurückgesetzt. Bitte jetzt ein eigenes neues Passwort wählen (mindestens 12 Zeichen):');
     if(!next||next.length<12){status('Bitte ein neues Passwort mit mindestens 12 Zeichen festlegen.');return;}
@@ -68,8 +68,14 @@ else {
   const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);
   if(cls)e.className=cls;return e;
  }
+ function iconNode(key){const i=document.createElement('span');i.className='match-ui-icon app-icon app-icon-'+key;i.setAttribute('aria-hidden','true');return i;}
+ function iconText(tag,key,text){const e=el(tag);e.append(iconNode(key),document.createTextNode(' '+text));return e;}
  function button(label,fn,secondary=true){
-  const b=el('button',label,'btn'+(secondary?' secondary':''));
+  const b=el('button',undefined,'btn'+(secondary?' secondary':''));
+  const icons={'✏️':'edit','🔑':'key','🔓':'unlock','🚫':'lock','🗑️':'trash','📂':'folder','📋':'clipboard'};
+  const prefix=Object.keys(icons).find(k=>label.startsWith(k+' '));
+  if(prefix)b.append(iconNode(icons[prefix]),document.createTextNode(' '+label.slice(prefix.length).trimStart()));
+  else b.textContent=label;
   b.type='button';b.addEventListener('click',fn);return b;
  }
  const label=id=>adminPlayers.find(p=>p.id===id)?.username||'Unbekannt';
@@ -77,7 +83,7 @@ else {
   const root=$('admin-players');root.replaceChildren();
   for(const p of activePlayers){
    const box=el('div',undefined,'notice');
-   const title=el('strong',p.username+(p.is_admin?' 👑':'')+(p.is_blocked?' · Gesperrt':''));box.append(title);
+   const title=el('strong',p.username);if(p.is_admin)title.append(document.createTextNode(' '),iconNode('settings'));if(p.is_blocked)title.append(document.createTextNode(' · Gesperrt'));box.append(title);
    if(!p.is_admin){
     const actions=el('div',undefined,'row');actions.style.marginTop='8px';
     actions.append(button('✏️ Name',async()=>{
@@ -118,7 +124,7 @@ else {
  async function openFriendlyEditor(game){
   const root=$('admin-matches');root.replaceChildren();
   const back=()=>showGames();
-  const heading=el('h3','✏️ Freundschaftsspiel bearbeiten');root.append(heading);
+  const heading=iconText('h3','edit','Freundschaftsspiel bearbeiten');root.append(heading);
   root.append(el('p',new Date(game.played_at).toLocaleDateString('de-CH'),'muted'));
   root.append(button('← Zurück zur Spielübersicht',back));
   const wait=el('p','Spielstatistiken werden geladen …','muted');root.append(wait);
@@ -178,7 +184,7 @@ else {
   const root=$('admin-matches');root.replaceChildren();
   let search=document.getElementById('game-search');
   if(!search){
-   search=el('input');search.id='game-search';search.placeholder='🔎 Spieler oder Datum suchen';
+   search=el('input');search.id='game-search';search.placeholder='Spieler oder Datum suchen';
    search.style.display='block';search.style.marginBottom='12px';search.style.width='100%';search.style.maxWidth='none';search.style.minWidth='0';search.style.boxSizing='border-box';
    search.addEventListener('input',()=>{searchTerm=search.value;visibleGames=5;showGames()});
   }
@@ -187,7 +193,7 @@ else {
   const filtered=adminGames.filter(g=>[label(g.player_a),label(g.player_b),label(g.winner),new Date(g.played_at).toLocaleDateString('de-CH')].join(' ').toLocaleLowerCase('de').includes(q));
   for(const g of filtered.slice(0,visibleGames)){
    const box=el('div',undefined,'notice');
-   box.append(el('strong',new Date(g.played_at).toLocaleDateString('de-CH')+' · '+label(g.player_a)+' vs. '+label(g.player_b)+' · 🏆 '+label(g.winner)));
+   const title=el('strong',new Date(g.played_at).toLocaleDateString('de-CH')+' · '+label(g.player_a)+' vs. '+label(g.player_b)+' · ');title.append(iconNode('league'),document.createTextNode(' '+label(g.winner)));box.append(title);
    const actions=el('div',undefined,'row');actions.style.marginTop='8px';
    actions.append(button('✏️ Spiel bearbeiten',()=>openFriendlyEditor(g)));
    actions.append(button('🗑️ Löschen',async()=>{
@@ -214,7 +220,7 @@ else {
   for(const t of kingTournaments){
    const box=el('div',undefined,'notice');
    const date=t.last_played_at?new Date(t.last_played_at).toLocaleDateString('de-CH'):'–';
-   box.append(el('strong',`${date} · ${t.match_count} Match(es) · ${t.winner?('👑 '+label(t.winner)):'Nicht abgeschlossen'}`));
+   const title=el('strong',`${date} · ${t.match_count} Match(es) · `);if(t.winner)title.append(iconNode('king'),document.createTextNode(' '+label(t.winner)));else title.append(document.createTextNode('Nicht abgeschlossen'));box.append(title);
    const detail=el('p','Turnier-ID: '+t.tournament_id,'muted');detail.style.overflowWrap='anywhere';box.append(detail);
    const actions=el('div',undefined,'row');
    actions.append(button('🗑️ Ganzes Turnier löschen',async()=>{
