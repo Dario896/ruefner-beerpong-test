@@ -939,3 +939,169 @@ body:not(:has(.game-screen)){
 .achievement-dialog h2{color:#ecf5fd;text-shadow:none}
 .achievement-dialog p{color:#c7d7e5}
 @media(max-width:360px){.achievement-icons{gap:7px}.achievement-icon{width:53px;height:53px}}
+
+/* Champagne edition — uniform warm metallic accents on deep steel-blue.
+   Neutral UI only. Match table, touch zones, team colours and award rules are unaffected. */
+:root{
+ --app-accent:#d6b780;
+ --champagne:#d6b780;
+ --champagne-light:#ead3aa;
+ --champagne-dark:#b39562;
+ --champagne-outline:#b79b6ebf;
+ --champagne-line:#b79b6e68;
+ --champagne-fill:linear-gradient(145deg,#eed9b1 0%,#d6b780 48%,#bf9e68 100%);
+ --champagne-dark-fill:linear-gradient(145deg,#314963 0%,#23384f 46%,#1b2c40 100%);
+}
+.app-icon-formations{
+ background-image:url("assets/neon/formations.webp");
+ background-size:contain;background-position:center;background-repeat:no-repeat;
+}
+body:not(:has(.game-screen)){
+ background:radial-gradient(ellipse at 90% 0%,#263d57 0%,transparent 47%),var(--app-bg);
+}
+.shell:not(.shell-game) .top{
+ border-bottom-color:var(--champagne-line);
+}
+.shell:not(.shell-game) .brand-main{color:#f2f7fc}
+.shell:not(.shell-game) .brand-accent{color:var(--champagne);text-shadow:0 1px 6px #d6b7801e}
+.shell:not(.shell-game) .home-welcome .avatar{
+ border-color:var(--champagne-outline);
+ background:linear-gradient(145deg,#3d5067,#293b51);
+}
+
+/* The seven main menu surfaces share exactly the same finish. */
+.home-grid .home-tile{
+ background:radial-gradient(ellipse at 50% 4%,#6c89a12a 0%,transparent 61%),var(--champagne-dark-fill);
+ border:1px solid var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #eed9b12b,0 5px 14px #0003,0 0 8px #d6b78012;
+}
+.home-grid .home-tile:hover:not(:disabled),
+.home-grid .home-tile:focus-visible{
+ border-color:var(--champagne-light);
+ background:radial-gradient(ellipse at 50% 4%,#9ab4cb29 0%,transparent 60%),linear-gradient(145deg,#3b536e,#263a50 65%);
+ box-shadow:inset 0 1px 0 #eed9b142,0 5px 15px #0004,0 0 10px #d6b78022;
+}
+.home-grid .home-tile:focus-visible{outline:2px solid var(--champagne-light);outline-offset:2px}
+.home-grid .home-menu-icon{filter:drop-shadow(0 3px 6px #0004)}
+.home-grid .king-card.kot-locked{opacity:.61;box-shadow:inset 0 1px 0 #e7c98912,0 4px 8px #0002}
+
+/* Shared buttons and neutral dialogs, including login, settings and confirmation. */
+.shell:not(.shell-game) .btn:not(.secondary):not(.danger),
+.app-dialog-card .btn:not(.secondary):not(.danger),
+.shell:not(.shell-game) .tabs button.active{
+ background:var(--champagne-fill);border:1px solid #e0c597;color:#182331;
+ box-shadow:inset 0 1px 0 #fff4d164,0 3px 8px #0003;
+}
+.shell:not(.shell-game) .btn.secondary,
+.app-dialog-card .btn.secondary,
+.shell:not(.shell-game) .tabs button:not(.active){
+ background:var(--champagne-dark-fill);border:1px solid var(--champagne-outline);color:#f1f5fa;
+ box-shadow:inset 0 1px 0 #e7c9891f,0 2px 5px #0002;
+}
+.shell:not(.shell-game) .btn.danger,.app-dialog-card .btn.danger{
+ background:#573342;border:1px solid #966072;color:#ffe5e9;
+}
+.shell:not(.shell-game) .top-actions .btn{
+ background:var(--champagne-dark-fill);border:1px solid var(--champagne-outline);color:#f5f7fb;
+ box-shadow:inset 0 1px 0 #eed9b124,0 2px 6px #0003,0 0 6px #d6b7800d;
+}
+.shell:not(.shell-game) .btn:not(:disabled):hover,
+.app-dialog-card .btn:not(:disabled):hover{filter:brightness(1.09)}
+.shell:not(.shell-game) .btn:focus-visible,
+.shell:not(.shell-game) :is(input,select,textarea,summary,.profile-list-card):focus-visible,
+.app-dialog-card :is(button,textarea,input,select):focus-visible,
+.achievement-icon:focus-visible{
+ outline:2px solid var(--champagne-light);outline-offset:2px;
+}
+
+/* All content stays dark navy; gold is reserved for borders and active accents. */
+.shell:not(.shell-game) :is(.card:not(.home-tile),.panel:not(.match-summary-panel),.profile-list-card,.stat){
+ border-color:var(--champagne-line);
+}
+.shell:not(.shell-game) .hero{
+ background:linear-gradient(145deg,#2e455f,#1c2d40 74%);border-color:var(--champagne-line);
+}
+.shell:not(.shell-game) .hero .eyebrow{color:var(--champagne-light)}
+.shell:not(.shell-game) .section h2,
+.shell:not(.shell-game) .panel h3{color:#f1f5fa}
+.shell:not(.shell-game) :is(input,select,textarea){
+ background:#111f30;border-color:var(--champagne-line);color:#edf5fc;
+}
+.shell:not(.shell-game) .field label{color:#d7dbe0}
+.shell:not(.shell-game) .notice{
+ background:#1e3247;border-color:var(--champagne-line);border-left:3px solid var(--champagne);
+}
+.shell:not(.shell-game) .profile-list-card:hover{border-color:var(--champagne-light)}
+.shell:not(.shell-game) .avatar{border-color:var(--champagne-line)}
+.shell:not(.shell-game) .profile-photo-button .avatar{border-color:var(--champagne-outline)}
+.shell:not(.shell-game) .profile-list-arrow{color:var(--champagne)}
+.shell:not(.shell-game) .profile-status,.shell:not(.shell-game) .profile-detail textarea,
+.app-dialog-card.profile-status-editor textarea{border-color:var(--champagne-line)}
+.profile-zoom-close{background:#22374b;border:1px solid var(--champagne-outline)}
+.shell:not(.shell-game) .table:not(.match-summary-table) thead th{
+ color:#e6d0a9;background:#18283a;
+}
+.shell:not(.shell-game) .table:not(.match-summary-table) th,
+.shell:not(.shell-game) .table:not(.match-summary-table) td{border-bottom-color:#b99d7133}
+.shell:not(.shell-game) .badge{
+ border:1px solid var(--champagne-line);color:#f0dbb5;background:#23374d;
+}
+.shell:not(.shell-game) details:not(.panel){border-color:var(--champagne-line)}
+.shell:not(.shell-game) details[open]>summary{color:var(--champagne-light)}
+.shell:not(.shell-game) footer{border-top-color:var(--champagne-line)}
+.app-dialog-card{border-color:var(--champagne-outline);background:#1a2b3e}
+.app-dialog-card h2{color:#e8d1a8;text-shadow:none}
+.achievement-icon{
+ background:var(--champagne-dark-fill);border-color:var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #eed9b120,0 3px 8px #0002;
+}
+.achievement-dialog h2{color:var(--champagne-light)}
+
+/* Equal-width period controls: one consistent icon, no wrapping to another row. */
+.shell:not(.shell-game) .period-panel{padding:10px}
+.period-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;
+}
+.shell:not(.shell-game) .period-grid .period-btn{
+ min-width:0;width:100%;min-height:70px;border-radius:11px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ padding:8px 4px;font-size:clamp(11px,3.25vw,14px);font-weight:800;line-height:1.15;
+}
+.period-grid .period-btn .match-ui-icon{width:24px;height:24px;margin:0}
+.period-grid .period-label{
+ display:flex;align-items:center;justify-content:center;min-height:2.3em;max-width:100%;
+ text-align:center;white-space:normal;overflow-wrap:break-word;
+}
+.shell:not(.shell-game) .period-grid .period-btn.is-active{
+ background:var(--champagne-fill);border:1px solid var(--champagne-light);
+ color:#182331;box-shadow:inset 0 1px 0 #fff5dd80,0 3px 8px #0003;
+}
+@media(min-width:660px){
+ .shell:not(.shell-game) .period-grid .period-btn{flex-direction:row;min-height:54px;gap:7px}
+ .period-grid .period-label{min-height:0}
+}
+@media(max-width:360px){
+ .shell:not(.shell-game) .period-panel{padding:8px}
+ .period-grid{gap:5px}
+ .shell:not(.shell-game) .period-grid .period-btn{padding:6px 3px;font-size:11px;min-height:65px}
+ .period-grid .period-btn .match-ui-icon{width:22px;height:22px}
+}
+
+/* Live and final statistics retain blue/red players and green live status.
+   Only the neutral outer frame, heading and close button use champagne accents. */
+.live-stats-dialog,.match-summary-panel{
+ background:linear-gradient(#192b3e,#192b3e) padding-box,
+ linear-gradient(135deg,#c7aa77,#89734e 46%,#b99d71) border-box;
+ border-color:transparent;
+}
+.live-stats-heading{border-bottom-color:var(--champagne-line)}
+.live-stats-heading h2,.live-match-duration{color:var(--champagne-light)}
+.live-stats-close{
+ border-color:var(--champagne-outline);color:#f7edd9;
+ background:#22364b;box-shadow:0 0 7px #d6b78022;
+}
+.table.live-stats-table td,.table.match-summary-table td{border-bottom-color:#b99d712b}
+
+/* Prepared for the collection heading in the current production app. */
+.collection-title{display:flex;align-items:center;gap:7px}
+.collection-title .app-icon-formations{width:1.85em;height:1.85em}
