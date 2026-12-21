@@ -929,12 +929,12 @@ body:not(:has(.game-screen)){
  display:block;width:100%;height:100%;aspect-ratio:1;
  background-repeat:no-repeat;background-size:300% 300%;background-position:var(--award-x) var(--award-y);
 }
-.award-sheet-1{background-image:url("assets/awards/sheet-1.webp")}
-.award-sheet-2{background-image:url("assets/awards/sheet-2.webp")}
-.award-sheet-3{background-image:url("assets/awards/sheet-3.webp")}
-.award-sheet-4{background-image:url("assets/awards/sheet-4.webp")}
-.award-sheet-5{background-image:url("assets/awards/sheet-5.webp")}
-.award-sheet-6{background-image:url("assets/awards/sheet-6.webp");background-size:200% 200%}
+.award-sheet-1{background-image:url("assets/awards/sheet-1.webp?v=hd1")}
+.award-sheet-2{background-image:url("assets/awards/sheet-2.webp?v=hd1")}
+.award-sheet-3{background-image:url("assets/awards/sheet-3.webp?v=hd1")}
+.award-sheet-4{background-image:url("assets/awards/sheet-4.webp?v=hd1")}
+.award-sheet-5{background-image:url("assets/awards/sheet-5.webp?v=hd1")}
+.award-sheet-6{background-image:url("assets/awards/sheet-6.webp?v=hd1");background-size:200% 200%}
 .achievement-dialog-graphic{width:clamp(104px,32vw,140px);aspect-ratio:1;margin:0 auto 14px}
 .achievement-dialog h2{color:#ecf5fd;text-shadow:none}
 .achievement-dialog p{color:#c7d7e5}
