@@ -1105,3 +1105,63 @@ body:not(:has(.game-screen)){
 /* Prepared for the collection heading in the current production app. */
 .collection-title{display:flex;align-items:center;gap:7px}
 .collection-title .app-icon-formations{width:1.85em;height:1.85em}
+
+/* Champagne refinement — slightly fuller, softly glowing warm gold.
+   Main menu tiles remain navy; only the top Menu and Online buttons are gold-filled.
+   This addition never targets the match table, the cups or the team-colour indicators. */
+:root{
+ --champagne:#e3be70;
+ --champagne-light:#f1d79d;
+ --champagne-dark:#bd9552;
+ --champagne-outline:#e3be70d9;
+ --champagne-line:#d2ad686e;
+ --app-accent:var(--champagne);
+ --champagne-fill:linear-gradient(150deg,#f0d8a6 0%,#e3be70 52%,#cba052 100%);
+ --champagne-glow:0 0 9px #e9b75b29;
+}
+.shell:not(.shell-game) .brand-accent{
+ color:var(--champagne);
+ text-shadow:0 0 9px #e9b75b2b;
+}
+.home-grid .home-tile{
+ border-color:var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #f1d79d35,0 5px 14px #0003,var(--champagne-glow);
+}
+.home-grid .home-tile:hover:not(:disabled),
+.home-grid .home-tile:focus-visible{
+ border-color:#f1d79d;
+ box-shadow:inset 0 1px 0 #f1d79d45,0 5px 14px #0004,0 0 12px #e9b75b40;
+}
+.home-grid .king-card.kot-locked{
+ opacity:.61;
+ box-shadow:inset 0 1px 0 #f1d79d1b,0 4px 9px #0002;
+}
+.shell:not(.shell-game) .btn.secondary,
+.app-dialog-card .btn.secondary,
+.shell:not(.shell-game) .tabs button:not(.active){
+ border-color:var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #f1d79d24,0 2px 5px #0002,0 0 6px #e9b75b17;
+}
+/* Filled gold is reserved for the two header buttons and existing primary selections. */
+.shell:not(.shell-game) .top-actions .btn{
+ background:var(--champagne-fill);
+ border:1px solid var(--champagne-light);
+ color:#182331;
+ box-shadow:inset 0 1px 0 #fff3d279,0 3px 8px #0003,0 0 8px #e9b75b29;
+}
+.shell:not(.shell-game) .top-actions .btn .match-ui-icon{filter:drop-shadow(0 1px 1px #33220c55)}
+.shell:not(.shell-game) .period-grid .period-btn.is-active{
+ border-color:var(--champagne-light);
+ box-shadow:inset 0 1px 0 #fff3d279,0 3px 8px #0003,0 0 7px #e9b75b26;
+}
+.achievement-icon{
+ border-color:var(--champagne-outline);
+ box-shadow:inset 0 1px 0 #f1d79d24,0 3px 8px #0002,0 0 6px #e9b75b16;
+}
+.app-dialog-card{border-color:var(--champagne-outline);box-shadow:0 12px 40px #0007,0 0 12px #e9b75b18}
+.live-stats-dialog,.match-summary-panel{
+ background:linear-gradient(#192b3e,#192b3e) padding-box,
+ linear-gradient(135deg,#e6c582,#9a7646 48%,#cdab6c) border-box;
+ border-color:transparent;
+}
+.live-stats-close{border-color:var(--champagne-outline);box-shadow:0 0 7px #e9b75b25}
