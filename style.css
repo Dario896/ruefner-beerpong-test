@@ -915,3 +915,27 @@ body:not(:has(.game-screen)){
  .shell:not(.shell-game) .top .brand{letter-spacing:-1.1px;font-size:clamp(26px,8.7vw,32px)}
 }
 @media(prefers-reduced-motion:reduce){.home-grid .home-tile{transition:none}}
+
+/* Rüfner collectible achievement artwork: approved sprite atlas, no locked tiles. */
+.achievement-icons{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.achievement-icon{
+ display:grid;place-items:center;flex:none;width:58px;height:58px;padding:4px;
+ background:linear-gradient(145deg,#263b50,#192c3e);border:1px solid #49647e;
+ border-radius:12px;cursor:pointer;box-shadow:0 3px 8px #0003;
+}
+.achievement-icon:active{transform:scale(.96)}
+.achievement-icon:focus-visible{outline:2px solid #a2d6ff;outline-offset:2px}
+.award-graphic{
+ display:block;width:100%;height:100%;aspect-ratio:1;
+ background-repeat:no-repeat;background-size:300% 300%;background-position:var(--award-x) var(--award-y);
+}
+.award-sheet-1{background-image:url("assets/awards/sheet-1.webp")}
+.award-sheet-2{background-image:url("assets/awards/sheet-2.webp")}
+.award-sheet-3{background-image:url("assets/awards/sheet-3.webp")}
+.award-sheet-4{background-image:url("assets/awards/sheet-4.webp")}
+.award-sheet-5{background-image:url("assets/awards/sheet-5.webp")}
+.award-sheet-6{background-image:url("assets/awards/sheet-6.webp");background-size:200% 200%}
+.achievement-dialog-graphic{width:clamp(104px,32vw,140px);aspect-ratio:1;margin:0 auto 14px}
+.achievement-dialog h2{color:#ecf5fd;text-shadow:none}
+.achievement-dialog p{color:#c7d7e5}
+@media(max-width:360px){.achievement-icons{gap:7px}.achievement-icon{width:53px;height:53px}}

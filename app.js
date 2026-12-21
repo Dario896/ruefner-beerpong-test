@@ -135,7 +135,7 @@ function showAppAlert(message){appDialog={type:'alert',message:String(message)};
 function showAppConfirm(message,onAccept){appDialog={type:'confirm',message:String(message),onAccept};render();}
 function closeAppDialog(){appDialog=null;render();}
 function acceptAppDialog(){const action=appDialog?.onAccept;appDialog=null;if(action)action();else render();}
-function appDialogMarkup(){if(!appDialog)return '';return `<div class="app-dialog-backdrop" role="dialog" aria-modal="true" aria-label="Hinweis"><div class="app-dialog-card"><div class="app-dialog-icon">${appIcon(appDialog.type==='confirm'?'warning':'friendship')}</div><h2>${appDialog.type==='confirm'?'Bist du sicher?':'Hinweis'}</h2><p>${esc(appDialog.message).replace(/\n/g,'<br>')}</p><div class="app-dialog-buttons">${appDialog.type==='confirm'?btn('Ja, Spiel verlassen','acceptAppDialog()','danger')+btn('Weiterspielen','closeAppDialog()','secondary'):btn('OK','closeAppDialog()')}</div></div></div>`;}
+function appDialogMarkup(){if(!appDialog)return '';if(appDialog.type==='achievement')return achievementDialogMarkup(appDialog.achievementId);return `<div class="app-dialog-backdrop" role="dialog" aria-modal="true" aria-label="Hinweis"><div class="app-dialog-card"><div class="app-dialog-icon">${appIcon(appDialog.type==='confirm'?'warning':'friendship')}</div><h2>${appDialog.type==='confirm'?'Bist du sicher?':'Hinweis'}</h2><p>${esc(appDialog.message).replace(/\n/g,'<br>')}</p><div class="app-dialog-buttons">${appDialog.type==='confirm'?btn('Ja, Spiel verlassen','acceptAppDialog()','danger')+btn('Weiterspielen','closeAppDialog()','secondary'):btn('OK','closeAppDialog()')}</div></div></div>`;}
 function home(){return `<div class="welcome-mini home-welcome">${db.current?`${avatar(db.current)}<strong>Willkommen zurück, ${esc(name(db.current))}!</strong>`:`<strong>Willkommen bei Rüfner Beer Pong!</strong>`}</div><nav class="grid home-grid" aria-label="Hauptmenü">${[['training','Training','Du gegen Rüfner 3000. Privat, ohne Statistik.','training'],['friendship','Freundschaftsspiel','Echte Duelle mit gemeinsamer Statistik.','friendship'],['league','Premier League','15 Nights und ein grosses Finale.','league'],['stats','Statistiken','Ranglisten, Bomben und direkte Duelle.','stats'],['profiles','Profile','Spieler verwalten und Profilbild ändern.','profiles'],['rules','Regeln','Das Rüfner Beer Pong Reglement.','rules']].map(a=>`<button type="button" class="card action home-tile home-tile-${a[3]}" onclick="go('${a[3]}')"><div class="home-menu-icon">${appIcon(a[0])}</div><h3>${a[1]}</h3><p>${a[2]}</p></button>`).join('')}<button type="button" class="card action home-tile king-card ${visibleRole()==='admin'?'':'kot-locked'}" ${visibleRole()==='admin'?`onclick="go('king')"`:'disabled'}><div class="home-menu-icon">${appIcon('king')}</div><div class="king-card-text"><h3>King of the Table</h3><p>${visibleRole()==='admin'?iconLabel('settings','Admin-Testzugang'):iconLabel('lock','Ab 21.12.2026')}</p></div></button></nav>`;}
 
 function profileImageUrl(pid){
@@ -618,11 +618,26 @@ function achievementRowsFor(pid){
  if(training?.unbeatable||p&&Number(db.record?.[p.id])===5||p?.bestComCloud===5)got.add(27);
  return [...got].sort((a,b)=>a-b);
 }
+// Sprite positions match the 43 approved achievement motifs. Existing award rules remain unchanged.
+function achievementGraphic(i){
+ if(!Number.isInteger(i)||i<0||i>=43)return '';
+ const revised={17:[0,0],21:[100,0],26:[0,100]}[i];
+ const sheet=revised?6:Math.floor(i/9)+1;
+ const [x,y]=revised||[(i%3)*50,(Math.floor(i/3)%3)*50];
+ return `<span class="award-graphic award-sheet-${sheet}" style="--award-x:${x}%;--award-y:${y}%" aria-hidden="true"></span>`;
+}
 function achievementMarkup(pid){
  const earned=achievementRowsFor(pid);
- return `<div class="panel achievement-panel"><style>.achievement-icons{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.achievement-icon{font-size:27px;min-width:49px;min-height:49px;border-radius:12px;background:#172d35;border:1px solid #386574;cursor:pointer}</style><h3 class="section-icon-title">${appIcon('medal')} Auszeichnungen · ${earned.length}/${ACHIEVEMENTS.length}</h3>${earned.length?`<div class="achievement-icons">${earned.map(i=>`<button type="button" class="achievement-icon" onclick="showAchievement(${i})" aria-label="${esc(ACHIEVEMENTS[i][1])}">${ACHIEVEMENTS[i][0]}</button>`).join('')}</div>`:'<p class="muted">Noch keine Auszeichnungen freigeschaltet.</p>'}</div>`;
+ return `<div class="panel achievement-panel"><h3 class="section-icon-title">${appIcon('medal')} Auszeichnungen · ${earned.length}/${ACHIEVEMENTS.length}</h3>${earned.length?`<div class="achievement-icons">${earned.map(i=>`<button type="button" class="achievement-icon" onclick="showAchievement(${i})" aria-label="${esc(ACHIEVEMENTS[i][1])}" title="${esc(ACHIEVEMENTS[i][1])}">${achievementGraphic(i)}</button>`).join('')}</div>`:'<p class="muted">Noch keine Auszeichnungen freigeschaltet.</p>'}</div>`;
 }
-function showAchievement(i){const a=ACHIEVEMENTS[i];if(a)showAppAlert(`${a[0]} ${a[1]}\n\n${a[2]}`)}
+function showAchievement(i){
+ if(!ACHIEVEMENTS[i])return;
+ appDialog={type:'achievement',achievementId:i};render();
+}
+function achievementDialogMarkup(i){
+ const a=ACHIEVEMENTS[i];if(!a)return '';
+ return `<div class="app-dialog-backdrop" role="dialog" aria-modal="true" aria-label="${esc(a[1])}"><div class="app-dialog-card achievement-dialog"><div class="achievement-dialog-graphic">${achievementGraphic(i)}</div><h2>${esc(a[1])}</h2><p>${esc(a[2])}</p><div class="app-dialog-buttons">${btn('Schliessen','closeAppDialog()')}</div></div></div>`;
+}
 
 function playerStats(){
  const pid=ui.playerStats,p=db.players.find(p=>p.onlineId===pid);
@@ -1364,7 +1379,7 @@ function stats(){
 function rules(){const sections=[['Aufstellen','10 Becher in Pyramidenform (4–3–2–1), mittig und ca. 10 cm von der Tischkante.'],['Anspiel','Ein Team beginnt mit zwei Würfen. Bei Uneinigkeit: Schere, Stein, Papier.'],['Werfen','Pro Team zwei Bälle pro Runde. Der Ellenbogen bleibt hinter der Tischkante.'],['Abwehren','Nicht direkte Würfe dürfen abgewehrt werden; direkte Würfe nicht. Bälle im Becher dürfen nicht herausgeblasen werden.'],['Kombinationen','Zwei unterschiedliche Becher: beide weg und zwei neue Würfe. Derselbe Becher: Bombe, dieser und drei nächstgelegene Becher weg, danach zwei neue Würfe.'],['Trickshot','Kommt der Ball ohne Fremdeinwirkung über die Tischmitte zurück, gibt es einen Trickshot.'],['Death Cup','Triffst du einen bereits getroffenen, aber noch nicht ausgetrunkenen Becher, gewinnst du das Spiel sofort.'],['Eigentor','Triffst du versehentlich einen deiner eigenen Becher, muss dieser getrunken und vom Tisch entfernt werden.'],['Umfallende Becher','Noch nicht getroffener Becher: Muss nachgefüllt, getrunken und vom Tisch entfernt werden. Bereits getroffener Becher: Muss nachgefüllt und getrunken werden. Zusätzlich muss ein weiterer, noch nicht getroffener Becher vom Tisch entfernt werden.'],['On Fire','Trifft ein Spieler drei Würfe hintereinander, ist er «On Fire» und darf so lange weiterwerfen, bis er einen Wurf verfehlt.'],['Pants Down','Triffst du mit deinem ersten erfolgreichen Treffer den mittleren Becher, musst du deine Hose herunterlassen. Sie bleibt unten, bis du deinen nächsten Treffer erzielst.'],['Island','Steht ein gegnerischer Becher allein, darf vor dem Wurf Island angesagt werden. Treffer: Gegner wählt einen zusätzlichen Becher zum Entfernen. Fehlwurf oder falscher Becher: ein eigener Becher wird entfernt. Island kann mit Kombinationen und Bomben kombiniert werden.'],['Zusammenstellen','Einmal pro Spiel, zu Beginn eines regulären eigenen Wurfs – niemals während einer Kombination oder ihrer Zusatzwürfe. Bei 6 Bechern grosse Pyramide; 5 Full House (3 Varianten); 4 Vagina; 3 kleine Pyramide; 2 Paar (3 Varianten).'],['Trinken','Getroffene Becher werden ausgetrunken; die Originalregeln enthalten zusätzliche Zeit- und Strafbestimmungen.']];return `<div class="section"><h2 class="section-icon-title">${appIcon('rules')} Rüfner Beer Pong Reglement</h2><p class="muted">Kurzübersicht. Das vollständige Originaldokument liegt der App bei.</p></div>${sections.map(([h,p])=>`<details><summary>${h}</summary><p>${p}</p></details>`).join('')}<div class="panel"><a class="btn" style="display:inline-block;text-decoration:none" href="reglement.pdf" target="_blank" rel="noopener">${appIcon('rules')} Vollständiges Reglement (PDF)</a></div>`}
 window.history.replaceState({ruefnerView:'home'},'','#home');
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=neon-general-1').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=neon-awards-1').catch(()=>{});
 
 // V2.8: Authentifizierte Rolle steuert die Online-Navigation, nicht das lokale Host-Profil.
 (async function syncOnlineNavigation(){
