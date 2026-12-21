@@ -1,5 +1,5 @@
-const CACHE='ruefner-test-neon-1';
-const FILES=['./','./index.html','./style.css?v=neon-test-1','./app.js?v=neon-test-1',
+const CACHE='ruefner-test-neon-1-bluefix';
+const FILES=['./','./index.html','./style.css?v=neon-test-1-bluefix','./app.js?v=neon-test-1',
  './manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./reglement.pdf',
  './ruefner-avatar.jpg','./assets/neon/table.png','./assets/neon/cup-blue.png',
  './assets/neon/cup-red.png','./online-config.js','./test-storage.js?v=1','./test-local.js?v=2'];

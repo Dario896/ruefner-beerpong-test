@@ -432,7 +432,7 @@ body:has(.game-screen){background:#080e18}
  pointer-events:none;
 }
 .game-screen .matchstack .cup.blue::before{
- background-image:var(--neon-cup-blue);
+ background:var(--neon-cup-blue) center/100% 100% no-repeat;
  filter:drop-shadow(0 2px 3px #0009) drop-shadow(0 0 4px #169cffa0);
 }
 .game-screen .matchstack .cup::after{content:none!important;display:none!important}
