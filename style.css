@@ -1205,4 +1205,13 @@ body:not(:has(.game-screen)){
  border-color:var(--champagne-outline);
 }
 .rerack-backdrop .formation-choice:hover,
-.rerack-backdrop .formation-choice:focus-visible{border-color:var(--champagne-light)}
+.rerack-backdrop .formation-choice:focus-visible{border-color:var(--champagne-light)}/* Gold refinement */
+:root{
+  --champagne:#f3c65f;
+  --champagne-light:#ffe0a0;
+  --champagne-dark:#c99a40;
+  --champagne-outline:#f3c65fef;
+  --champagne-line:#e8bc626e;
+  --champagne-fill:linear-gradient(150deg,#ffdf96 0%,#f3c65f 52%,#d9a23c 100%);
+}
+
