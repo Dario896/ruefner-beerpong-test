@@ -1256,3 +1256,34 @@ body:not(:has(.game-screen)){
 .shell:not(.shell-game) .table.compact-stats tbody tr:nth-child(even){
  background:transparent;
 }
+
+/* Additional UI motifs prepared for the January production design update.
+   Individually measured transparent atlas crops; same iconLabel/appIcon API.
+   Existing atlas classes and all layout/game/award rules stay unchanged. */
+.app-icon:is(.app-icon-duel,.app-icon-history,.app-icon-save,.app-icon-bronze,.app-icon-document,.app-icon-search,.app-icon-skip,.app-icon-play,.app-icon-check){
+ position:relative;background-image:none;background-repeat:no-repeat;
+}
+.app-icon:is(.app-icon-duel,.app-icon-history,.app-icon-save,.app-icon-bronze,.app-icon-document,.app-icon-search,.app-icon-skip,.app-icon-play,.app-icon-check)::before{
+ content:"";position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:var(--extra-w);height:var(--extra-h);
+ background:url("assets/neon/extra.webp?v=1") no-repeat;
+ background-size:var(--extra-sx) var(--extra-sy);background-position:var(--extra-x) var(--extra-y);
+ pointer-events:none;
+}
+.app-icon-duel{--extra-w:75.59809%;--extra-h:82.29665%;--extra-sx:396.83544%;--extra-sy:364.53488%;--extra-x:5.54371%;--extra-y:4.17582%;}
+.app-icon-history{--extra-w:78.70813%;--extra-h:85.40670%;--extra-sx:381.15502%;--extra-sy:351.26050%;--extra-x:49.94595%;--extra-y:3.12152%;}
+.app-icon-save{--extra-w:76.55502%;--extra-h:74.16268%;--extra-sx:391.87500%;--extra-sy:404.51613%;--extra-x:95.18201%;--extra-y:5.72034%;}
+.app-icon-bronze{--extra-w:62.67943%;--extra-h:93.54067%;--extra-sx:478.62595%;--extra-sy:320.71611%;--extra-x:7.86290%;--extra-y:51.21669%;}
+.app-icon-document{--extra-w:70.57416%;--extra-h:84.68900%;--extra-sx:425.08475%;--extra-sy:354.23729%;--extra-x:50.05214%;--extra-y:50.33333%;}
+.app-icon-search{--extra-w:85.16746%;--extra-h:87.08134%;--extra-sx:352.24719%;--extra-sy:344.50549%;--extra-x:95.87973%;--extra-y:50.00000%;}
+.app-icon-skip{--extra-w:77.75120%;--extra-h:64.59330%;--extra-sx:385.84615%;--extra-sy:464.44444%;--extra-x:4.84392%;--extra-y:93.19106%;}
+.app-icon-play{--extra-w:68.18182%;--extra-h:78.22967%;--extra-sx:440.00000%;--extra-sy:383.48624%;--extra-x:50.05160%;--extra-y:95.68501%;}
+.app-icon-check{--extra-w:84.68900%;--extra-h:73.44498%;--extra-sx:354.23729%;--extra-sy:408.46906%;--extra-x:96.55556%;--extra-y:94.72017%;}
+
+.app-status-dot{
+ display:inline-block;width:.65em;height:.65em;border-radius:50%;
+ vertical-align:middle;background:#7994ac;margin-right:.28em;
+}
+.app-status-dot.is-red{background:#fa5268}
+.app-status-dot.is-blue{background:#479cff}
+.app-status-dot.is-green{background:#44c886}
