@@ -553,14 +553,34 @@ const ACHIEVEMENTS=[
  ['🪑','King of the Table','Drei Spiele hintereinander im King-of-the-Table-Modus gewinnen'],
  ['🔗','Kombinationskönig','Mindestens 2 echte Kombinationen in einem Spiel erzielen, auch in derselben Aufnahme. Trickshots zählen nicht.'],
  ['🦆','Gummiente','Verfehle 15 Würfe hintereinander.'],
- ['💀','Hinrichtung','Gewinne ein Spiel, während dein Gegner noch mindestens 8 Becher hat.'],
+ ['💀','Hinrichtung','Gewinne ein Spiel, während du selbst noch mindestens 8 Becher hast.'],
  ['🫠','Komplettversagen','Verliere 5 Spiele hintereinander.'],
  ['🪦','Grabstein','Verliere ein Spiel, ohne einen einzigen Becher zu treffen.'],
  ['🤡','Clown des Abends','Verliere 3 Spiele hintereinander mit jeweils unter 20 % Trefferquote.'],
  ['🚑','Intensivstation','Verliere ein Spiel nach mindestens 10 vergebenen Matchbällen.'],
  ['🪣','Eimerweise daneben','Verfehle mindestens 50 Würfe in einem Spiel.'],
- ['🔱','Island-König','Beende ein Match mit einem angesagten Islander, der die letzten zwei gegnerischen Becher entfernt.']
+ ['🔱','Island-König','Beende ein Match mit einem angesagten Islander, der die letzten zwei gegnerischen Becher entfernt.'],
+ ['🥚','Eier aus Stahl','Triff einen angesagten Islander mit nur einem eigenen Becher im Freundschaftsspiel oder King of the Table.'],
+ ['🥈','Eier aus Platin','Triff einen angesagten Islander mit nur einem eigenen Becher in der Premier League (ausser im grossen Saisonfinale).'],
+ ['💎','Eier aus Titan','Triff einen angesagten Islander mit nur einem eigenen Becher im grossen Premier-League-Saisonfinale.'],
+ ['🚜','Dampfwalze','Gewinne 3 Spiele hintereinander mit einem AVG von jeweils über 1.00.']
 ];
+// Dampfwalze uses the same AVG as the saved match statistics: removed opponent cups / own turns.
+function dampfwalzeEarned(pid,records){
+ let streak=0;
+ for(const g of records){
+  const isA=g.player_a===pid,s=isA?g.side_a:g.side_b,o=isA?g.side_b:g.side_a;
+  // Forfaits and training do not count as played statistical matches.
+  if(g.kind==='training'||g.forfait||s?.forfait||o?.forfait)continue;
+  // Legacy games without enough detail cannot establish a qualifying AVG.
+  const turns=s?.turns,remaining=Number(o?.remaining);
+  const valid=Number.isFinite(turns)&&turns>0&&o?.remaining!=null&&Number.isFinite(remaining)&&remaining>=0&&remaining<=10;
+  const avg=valid?(10-remaining)/turns:0;
+  streak=g.winner===pid&&avg>1?streak+1:0;
+  if(streak>=3)return true;
+ }
+ return false;
+}
 function achievementRowsFor(pid){
  const p=db.players.find(p=>p.onlineId===pid),records=allOnlineStatResults()
   .filter(g=>g.player_a===pid||g.player_b===pid)
@@ -598,11 +618,17 @@ function achievementRowsFor(pid){
   // Die Spiellogik zählt nur zwei Treffer auf unterschiedliche Becher als Kombination.
   add(31,Number(s.combos)>=2);
   add(32,s.achievementMissStreak15===true);
-  add(33,win&&Number(o.remaining)>=8);
+  add(33,win&&Number(s.remaining)>=8);
   add(35,!win&&hits===0&&shots>0);
   add(37,!win&&Number(s.achievementMissedMatchballs)>=10);
   add(38,shots-hits>=50);
   add(39,win&&Number(s.islandFinishes)>0);
+  // mode-exclusive: the same hit never unlocks multiple tiers.
+  if(s.achievementEggsOfSteel===true&&!s.forfait&&!o.forfait){
+   const seasonFinal=g.kind==='league'&&g.ref?.night===16&&g.ref?.stage==='final16';
+   if(g.kind==='league')add(seasonFinal?42:41,true);
+   else if(!g.kind||g.kind==='friendly'||g.kind==='king')add(40,true);
+  }
   lossStreak=!win?lossStreak+1:0;if(lossStreak>=5)got.add(34);
   clownStreak=!win&&shots>0&&hits/shots<.2?clownStreak+1:0;if(clownStreak>=3)got.add(36);
   streak=win?streak+1:0;if(streak>=5)got.add(2);
@@ -618,6 +644,7 @@ function achievementRowsFor(pid){
  const training=p&&db.trainingAchievements?.[p.id];
  if(training?.played||p?.trainingPlayedCloud===true)got.add(24);
  if(training?.unbeatable||p&&Number(db.record?.[p.id])===5||p?.bestComCloud===5)got.add(27);
+ if(dampfwalzeEarned(pid,records))got.add(43);
  return [...got].sort((a,b)=>a-b);
 }
 // Independently measured atlas rectangles: sheet, x, y, width, height.
@@ -640,6 +667,7 @@ const AWARD_CROPS=[
  [5,27,885,392,335]
 ];
 function achievementGraphic(i){
+ if(i===43)return `<span class="award-graphic" style="--award-image:url('assets/awards/dampfwalze.webp?v=1');--award-w:92%;--award-h:92%;--award-sx:100%;--award-sy:100%;--award-x:50%;--award-y:50%" aria-hidden="true"></span>`;
  if(!Number.isInteger(i)||i<0||i>=AWARD_CROPS.length)return '';
  const [sheet,x,y,w,h]=AWARD_CROPS[i];
  const [sw,sh]=AWARD_SHEET_SIZES[sheet-1];
@@ -731,7 +759,7 @@ function friendship(){
 function pairPicker(ids){const ps=ids||db.players.filter(p=>!p.isDeleted).filter((p,i,arr)=>arr.findIndex(q=>q.name.toLocaleLowerCase('de')===p.name.toLocaleLowerCase('de'))===i).map(p=>p.id);return `<div class="field"><label style="color:#69baff;font-weight:800">Spieler 1</label><select id="p1">${ps.map(p=>`<option value="${p}">${esc(name(p))}</option>`).join('')}</select></div><div class="field"><label style="color:#ff788e;font-weight:800">Spieler 2</label><select id="p2">${ps.map((p,i)=>`<option value="${p}" ${i===1?'selected':''}>${esc(name(p))}</option>`).join('')}</select></div>`}
 function startTraining(){if(!requireProfile())return;startMatch(db.current,'COM','training',null,Number(document.getElementById('difficulty').value),document.getElementById('trainingRerack').value==='yes')}
 function startFriendly(){if(db.players.length<2)return showAppAlert('Erstelle zuerst mindestens zwei Profile.');const a=document.getElementById('p1').value,b=document.getElementById('p2').value;if(a===b)return showAppAlert('Bitte zwei unterschiedliche Spieler wählen.');startMatch(a,b,'friendly')}
-function newSide(){return {achievementConsecutiveMisses:0,achievementMissStreak15:false,achievementMissedMatchballs:0,achievementTurnHits:0,achievementTurnCups:0,achievementTurnBombFinishes:0,achievementMaxTurn:0,achievementFirstTurn:0,achievementLastTurn:0,achievementReceivedSix:false,achievementSix:false,achievementMissStart:0,achievementColdStart:false,achievementPantsTurns:0,achievementPantsStartTurn:0,achievementPantsAward:false,achievementPantsActive:false,achievementFirstHitDone:false,achievementComboFinish:false,achievementFourFinish:false,achievementDeathCup:false,achievementOwnGoal:false,achievementComeback:false,turns:0,finishAttempts:0,finishHits:0,normalFinishes:0,comboFinishes:0,bombFinishes:0,deathCupFinishes:0,islandFinishes:0,trickAttempts:0,trickHits:0,islandAttempts:0,islandHits:0,cups:Array.from({length:10},(_,i)=>i),layout:10,positions:formationCoords(10,0),reracked:false,shots:0,hits:0,bombs:0,combos:0}}
+function newSide(){return {achievementEggsOfSteel:false,achievementConsecutiveMisses:0,achievementMissStreak15:false,achievementMissedMatchballs:0,achievementTurnHits:0,achievementTurnCups:0,achievementTurnBombFinishes:0,achievementMaxTurn:0,achievementFirstTurn:0,achievementLastTurn:0,achievementReceivedSix:false,achievementSix:false,achievementMissStart:0,achievementColdStart:false,achievementPantsTurns:0,achievementPantsStartTurn:0,achievementPantsAward:false,achievementPantsActive:false,achievementFirstHitDone:false,achievementComboFinish:false,achievementFourFinish:false,achievementDeathCup:false,achievementOwnGoal:false,achievementComeback:false,turns:0,finishAttempts:0,finishHits:0,normalFinishes:0,comboFinishes:0,bombFinishes:0,deathCupFinishes:0,islandFinishes:0,trickAttempts:0,trickHits:0,islandAttempts:0,islandHits:0,cups:Array.from({length:10},(_,i)=>i),layout:10,positions:formationCoords(10,0),reracked:false,shots:0,hits:0,bombs:0,combos:0}}
 function formationCoords(n,v){
  const pattern=(formationPatterns[n]||formationPatterns[10])[v]||(formationPatterns[n]||formationPatterns[10])[0];
  const maxRow=Math.max(...pattern.map(([r])=>r));
@@ -946,7 +974,7 @@ function isSecondThrowFinishChance(){
  return first.cup!==undefined && remaining>=2 && remaining<=4;
 }
 function recordHit(side,c){
- const own=match.sides[match.turn];own.achievementConsecutiveMisses=0;own.achievementTurnHits=(own.achievementTurnHits||0)+1;const lastCup=match.sides[side].cups.length===1;const secondFinish=isSecondThrowFinishChance();const firstRegular=match.round.length===0&&!match.bonusPhase&&!match.comboActive&&!match.comboBonusThrows;own.shots++;own.hits++;if((secondFinish||ui.islandActive&&match.sides[side].cups.length===2)&&!lastCup)own.finishAttempts++;if(ui.islandActive){own.islandAttempts++;own.islandHits++;}if(lastCup){own.finishAttempts++;own.finishHits++;own.normalFinishes++;if(firstRegular)match.halfTurnWinner=match.turn;}if(match.bonusPhase){own.trickAttempts++;own.trickHits++;}
+ const own=match.sides[match.turn];own.achievementConsecutiveMisses=0;own.achievementTurnHits=(own.achievementTurnHits||0)+1;const lastCup=match.sides[side].cups.length===1;const secondFinish=isSecondThrowFinishChance();const firstRegular=match.round.length===0&&!match.bonusPhase&&!match.comboActive&&!match.comboBonusThrows;own.shots++;own.hits++;if((secondFinish||ui.islandActive&&match.sides[side].cups.length===2)&&!lastCup)own.finishAttempts++;if(ui.islandActive){own.islandAttempts++;own.islandHits++;if(match.kind!=='training'&&own.cups.length===1)own.achievementEggsOfSteel=true;}if(lastCup){own.finishAttempts++;own.finishHits++;own.normalFinishes++;if(firstRegular)match.halfTurnWinner=match.turn;}if(match.bonusPhase){own.trickAttempts++;own.trickHits++;}
  if(match.bonusPhase){removeCups(side,[c]);finishTrick();return}
  const island=!!ui.islandActive;ui.islandActive=false;
  if(match.comboBonusThrows>0)match.comboBonusThrows--;match.round.push({side,cup:c,island});
@@ -1125,6 +1153,7 @@ async function finishMatch(){
   achievementOwnGoal:s.achievementOwnGoal,achievementComeback:s.achievementComeback,
   achievementMissStreak15:s.achievementMissStreak15,achievementMissedMatchballs:s.achievementMissedMatchballs,reracked:s.reracked,
   achievementFirstHitDone:s.achievementFirstHitDone,
+  achievementEggsOfSteel:match.kind!=='training'&&s.achievementEggsOfSteel===true,
   achievementOpeningOpponentThrows:match.sides[1-i].shots===0}))};
  if(g.kind==='friendly'||g.kind==='league'||g.kind==='king'){
   cloudSaving=true;render();
@@ -1404,7 +1433,7 @@ function stats(){
 function rules(){const sections=[['Aufstellen','10 Becher in Pyramidenform (4–3–2–1), mittig und ca. 10 cm von der Tischkante.'],['Anspiel','Ein Team beginnt mit zwei Würfen. Bei Uneinigkeit: Schere, Stein, Papier.'],['Werfen','Pro Team zwei Bälle pro Runde. Der Ellenbogen bleibt hinter der Tischkante.'],['Abwehren','Nicht direkte Würfe dürfen abgewehrt werden; direkte Würfe nicht. Bälle im Becher dürfen nicht herausgeblasen werden.'],['Kombinationen','Zwei unterschiedliche Becher: beide weg und zwei neue Würfe. Derselbe Becher: Bombe, dieser und drei nächstgelegene Becher weg, danach zwei neue Würfe.'],['Trickshot','Kommt der Ball ohne Fremdeinwirkung über die Tischmitte zurück, gibt es einen Trickshot.'],['Death Cup','Triffst du einen bereits getroffenen, aber noch nicht ausgetrunkenen Becher, gewinnst du das Spiel sofort.'],['Eigentor','Triffst du versehentlich einen deiner eigenen Becher, muss dieser getrunken und vom Tisch entfernt werden.'],['Umfallende Becher','Noch nicht getroffener Becher: Muss nachgefüllt, getrunken und vom Tisch entfernt werden. Bereits getroffener Becher: Muss nachgefüllt und getrunken werden. Zusätzlich muss ein weiterer, noch nicht getroffener Becher vom Tisch entfernt werden.'],['On Fire','Trifft ein Spieler drei Würfe hintereinander, ist er «On Fire» und darf so lange weiterwerfen, bis er einen Wurf verfehlt.'],['Pants Down','Triffst du mit deinem ersten erfolgreichen Treffer den mittleren Becher, musst du deine Hose herunterlassen. Sie bleibt unten, bis du deinen nächsten Treffer erzielst.'],['Island','Steht ein gegnerischer Becher allein, darf vor dem Wurf Island angesagt werden. Treffer: Gegner wählt einen zusätzlichen Becher zum Entfernen. Fehlwurf oder falscher Becher: ein eigener Becher wird entfernt. Island kann mit Kombinationen und Bomben kombiniert werden.'],['Zusammenstellen','Einmal pro Spiel, zu Beginn eines regulären eigenen Wurfs – niemals während einer Kombination oder ihrer Zusatzwürfe. Bei 6 Bechern grosse Pyramide; 5 Full House (3 Varianten); 4 Vagina; 3 kleine Pyramide; 2 Paar (3 Varianten).'],['Trinken','Getroffene Becher werden ausgetrunken; die Originalregeln enthalten zusätzliche Zeit- und Strafbestimmungen.']];return `<div class="section"><h2 class="section-icon-title">${appIcon('rules')} Rüfner Beer Pong Reglement</h2><p class="muted">Kurzübersicht. Das vollständige Originaldokument liegt der App bei.</p></div>${sections.map(([h,p])=>`<details><summary>${h}</summary><p>${p}</p></details>`).join('')}<div class="panel"><a class="btn" style="display:inline-block;text-decoration:none" href="reglement.pdf" target="_blank" rel="noopener">${appIcon('rules')} Vollständiges Reglement (PDF)</a></div>`}
 window.history.replaceState({ruefnerView:'home'},'','#home');
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=award-crops-3').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=test-dampfwalze-8').catch(()=>{});
 
 // V2.8: Authentifizierte Rolle steuert die Online-Navigation, nicht das lokale Host-Profil.
 (async function syncOnlineNavigation(){
