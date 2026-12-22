@@ -1287,3 +1287,18 @@ body:not(:has(.game-screen)){
 .app-status-dot.is-red{background:#fa5268}
 .app-status-dot.is-blue{background:#479cff}
 .app-status-dot.is-green{background:#44c886}
+
+/* Finalabend podium: two new individually measured transparent medal crops.
+   The bronze medal remains in extra.webp. No changes to existing icons. */
+.app-icon:is(.app-icon-gold,.app-icon-silver){
+ position:relative;background-image:none;background-repeat:no-repeat;
+}
+.app-icon:is(.app-icon-gold,.app-icon-silver)::before{
+ content:"";position:absolute;display:block;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:var(--podium-w);height:var(--podium-h);
+ background:url("assets/neon/podium.webp?v=1") no-repeat;
+ background-size:var(--podium-sx) var(--podium-sy);background-position:var(--podium-x) var(--podium-y);
+ pointer-events:none;
+}
+.app-icon-gold{--podium-w:62.87309%;--podium-h:93.54000%;--podium-sx:334.08663%;--podium-sy:112.27848%;--podium-x:15.84875%;--podium-y:43.29897%;}
+.app-icon-silver{--podium-w:63.10990%;--podium-h:93.42159%;--podium-sx:332.83302%;--podium-sy:112.42079%;--podium-x:83.72280%;--podium-y:43.87755%;}
