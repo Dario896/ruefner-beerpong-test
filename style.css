@@ -1249,3 +1249,10 @@ body:not(:has(.game-screen)){
   mask-composite:add;
  }
 }
+
+/* Seamless table surfaces: remove only the separate header and alternating row
+   fills. Keep all intentional gold divider lines, panel colours and borders. */
+.shell:not(.shell-game) .table:not(.match-summary-table) thead th,
+.shell:not(.shell-game) .table.compact-stats tbody tr:nth-child(even){
+ background:transparent;
+}
