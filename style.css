@@ -995,7 +995,7 @@ body:not(:has(.game-screen)){
 .shell:not(.shell-game) .btn:not(.secondary):not(.danger),
 .app-dialog-card .btn:not(.secondary):not(.danger),
 .shell:not(.shell-game) .tabs button.active{
- background:var(--champagne-fill);border:1px solid #e0c597;color:#182331;
+ background:var(--champagne-fill);border:1px solid var(--champagne-light);color:#182331;
  box-shadow:inset 0 1px 0 #fff4d164,0 3px 8px #0003;
 }
 .shell:not(.shell-game) .btn.secondary,
@@ -1045,18 +1045,18 @@ body:not(:has(.game-screen)){
 .app-dialog-card.profile-status-editor textarea{border-color:var(--champagne-line)}
 .profile-zoom-close{background:#22374b;border:1px solid var(--champagne-outline)}
 .shell:not(.shell-game) .table:not(.match-summary-table) thead th{
- color:#e6d0a9;background:#18283a;
+ color:var(--champagne);background:#18283a;
 }
 .shell:not(.shell-game) .table:not(.match-summary-table) th,
-.shell:not(.shell-game) .table:not(.match-summary-table) td{border-bottom-color:#b99d7133}
+.shell:not(.shell-game) .table:not(.match-summary-table) td{border-bottom-color:var(--champagne-divider)}
 .shell:not(.shell-game) .badge{
- border:1px solid var(--champagne-line);color:#f0dbb5;background:#23374d;
+ border:1px solid var(--champagne-line);color:var(--champagne-light);background:#23374d;
 }
 .shell:not(.shell-game) details:not(.panel){border-color:var(--champagne-line)}
 .shell:not(.shell-game) details[open]>summary{color:var(--champagne-light)}
 .shell:not(.shell-game) footer{border-top-color:var(--champagne-line)}
 .app-dialog-card{border-color:var(--champagne-outline);background:#1a2b3e}
-.app-dialog-card h2{color:#e8d1a8;text-shadow:none}
+.app-dialog-card h2{color:var(--champagne-light);text-shadow:none}
 .achievement-icon{
  background:var(--champagne-dark-fill);border-color:var(--champagne-outline);
  box-shadow:inset 0 1px 0 #eed9b120,0 3px 8px #0002;
@@ -1106,7 +1106,7 @@ body:not(:has(.game-screen)){
  border-color:var(--champagne-outline);color:#f7edd9;
  background:#22364b;box-shadow:0 0 7px #d6b78022;
 }
-.table.live-stats-table td,.table.match-summary-table td{border-bottom-color:#b99d712b}
+.table.live-stats-table td,.table.match-summary-table td{border-bottom-color:var(--champagne-divider)}
 
 /* Prepared for the collection heading in the current production app. */
 .collection-title{display:flex;align-items:center;gap:7px}
@@ -1135,7 +1135,7 @@ body:not(:has(.game-screen)){
 }
 .home-grid .home-tile:hover:not(:disabled),
 .home-grid .home-tile:focus-visible{
- border-color:#f1d79d;
+ border-color:var(--champagne-light);
  box-shadow:inset 0 1px 0 #f1d79d45,0 5px 14px #0004,0 0 12px #e9b75b40;
 }
 .home-grid .king-card.kot-locked{
@@ -1167,7 +1167,7 @@ body:not(:has(.game-screen)){
 .app-dialog-card{border-color:var(--champagne-outline);box-shadow:0 12px 40px #0007,0 0 12px #e9b75b18}
 .live-stats-dialog,.match-summary-panel{
  background:linear-gradient(#192b3e,#192b3e) padding-box,
- linear-gradient(135deg,#e6c582,#9a7646 48%,#cdab6c) border-box;
+ linear-gradient(var(--champagne-outline),var(--champagne-outline)) border-box;
  border-color:transparent;
 }
 .live-stats-close{border-color:var(--champagne-outline);box-shadow:0 0 7px #e9b75b25}
@@ -1194,7 +1194,7 @@ body:not(:has(.game-screen)){
 }
 /* Keep the active Island declaration distinct and don't hide the team-state colours. */
 .game-screen .game-actions .action-icon.island-on{
- border-color:#ffe1a0;
+ border-color:var(--champagne-light);
  background:linear-gradient(145deg,#786039,#40351f);
  box-shadow:0 0 0 2px #ffd57755,0 0 7px #f3c56866;
 }
@@ -1217,7 +1217,35 @@ body:not(:has(.game-screen)){
   --champagne-light:#ffdd92;
   --champagne-dark:#cc9739;
   --champagne-outline:#f5c451ef;
-  --champagne-line:#eabc566e;
+  --champagne-line:var(--champagne-outline);
+  --champagne-divider:#f5c45155;
+  --table-frame-tint:#f5ca63;
   --champagne-fill:linear-gradient(150deg,#ffdc88 0%,#f5c451 52%,#dda131 100%);
 }
 
+
+/* Uniform gold — neutral gold borders and headings share the approved palette.
+   Fine dividers stay subtle, and player colours and special states retain their identities. */
+.live-stats-close{color:var(--champagne-light)}
+.game-screen .victory-card{border-color:var(--champagne-outline)}
+.game-screen .victory-card h2{color:var(--champagne-light)}
+
+/* Tint just the outer portion of the existing table image, precisely where the
+   original baked-in frame and glow are. The table itself is unchanged.
+   A separate non-interactive layer avoids recolouring cups, labels or controls.
+   The mask covers the original rounded frame including its corners, then fades
+   out smoothly into the original texture. Browsers without masks keep the
+   original frame rather than tinting the whole table. */
+@supports (mask-image:linear-gradient(#000,#000)) or (-webkit-mask-image:linear-gradient(#000,#000)){
+ .game-screen .matchstack{isolation:isolate}
+ .game-screen .matchstack::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--table-frame-tint) var(--neon-table) center/100% 100% no-repeat;
+  background-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 3.2%,transparent 5%,transparent 95%,#000 96.8%,#000 100%),
+   linear-gradient(to bottom,#000 0%,#000 1.6%,transparent 2.5%,transparent 97.5%,#000 98.4%,#000 100%);
+  mask-image:linear-gradient(to right,#000 0%,#000 3.2%,transparent 5%,transparent 95%,#000 96.8%,#000 100%),
+   linear-gradient(to bottom,#000 0%,#000 1.6%,transparent 2.5%,transparent 97.5%,#000 98.4%,#000 100%);
+  mask-composite:add;
+ }
+}

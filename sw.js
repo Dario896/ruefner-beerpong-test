@@ -1,5 +1,5 @@
-const CACHE='ruefner-test-neon-gold-tone-4';
-const FILES=['./','./index.html','./style.css?v=gold-tone-4','./app.js?v=award-crops-3',
+const CACHE='ruefner-test-neon-gold-uniform-5';
+const FILES=['./','./index.html','./style.css?v=gold-uniform-5','./app.js?v=award-crops-3',
  './manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./reglement.pdf',
  './ruefner-avatar.jpg','./assets/neon/table-gold.webp?v=1','./assets/neon/cup-blue.png?v=polish-1',
  './assets/neon/cup-red.png?v=polish-1','./assets/neon/actions.png?v=polish-1','./assets/neon/stats.png?v=polish-1','./assets/neon/menu.webp','./assets/neon/detail.webp','./assets/neon/utility.webp','./assets/neon/formations.webp','./assets/awards/sheet-1.webp?v=hd1','./assets/awards/sheet-2.webp?v=hd1','./assets/awards/sheet-3.webp?v=hd1','./assets/awards/sheet-4.webp?v=hd1','./assets/awards/sheet-5.webp?v=hd1','./assets/awards/sheet-6.webp?v=hd1','./online.html','./online.js?v=neon-general-1','./pl-admin.js?v=498','./online-config.js','./test-storage.js?v=1','./test-local.js?v=3'];
