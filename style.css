@@ -1218,7 +1218,7 @@ body:not(:has(.game-screen)){
   --champagne-dark:#cc9739;
   --champagne-outline:#f5c451ef;
   --champagne-line:var(--champagne-outline);
-  --champagne-divider:#f5c45155;
+  --champagne-divider:#f5c45199;
   --table-frame-tint:#f5ca63;
   --champagne-fill:linear-gradient(150deg,#ffdc88 0%,#f5c451 52%,#dda131 100%);
 }
@@ -1302,3 +1302,16 @@ body:not(:has(.game-screen)){
 }
 .app-icon-gold{--podium-w:62.87309%;--podium-h:93.54000%;--podium-sx:334.08663%;--podium-sy:112.27848%;--podium-x:15.84875%;--podium-y:43.29897%;}
 .app-icon-silver{--podium-w:63.10990%;--podium-h:93.42159%;--podium-sx:332.83302%;--podium-sy:112.42079%;--podium-x:83.72280%;--podium-y:43.87755%;}
+
+/* Statistics: align disclosure arrows with the icon and heading. */
+.shell:not(.shell-game) details.panel > summary{
+ display:flex;align-items:center;gap:8px;list-style:none;
+}
+.shell:not(.shell-game) details.panel > summary::-webkit-details-marker{display:none}
+.shell:not(.shell-game) details.panel > summary::before{
+ content:"";display:block;flex:0 0 auto;width:0;height:0;
+ border-top:6px solid transparent;border-bottom:6px solid transparent;
+ border-left:9px solid currentColor;
+}
+.shell:not(.shell-game) details.panel[open] > summary::before{transform:rotate(90deg)}
+.shell:not(.shell-game) details.panel > summary > strong{min-width:0}
