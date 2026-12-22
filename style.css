@@ -1211,13 +1211,13 @@ body:not(:has(.game-screen)){
  border-color:var(--champagne-outline);
 }
 .rerack-backdrop .formation-choice:hover,
-.rerack-backdrop .formation-choice:focus-visible{border-color:var(--champagne-light)}/* Gold refinement */
+.rerack-backdrop .formation-choice:focus-visible{border-color:var(--champagne-light)}/* Gold refinement — a small step towards richer warm gold */
 :root{
-  --champagne:#f3c65f;
-  --champagne-light:#ffe0a0;
-  --champagne-dark:#c99a40;
-  --champagne-outline:#f3c65fef;
-  --champagne-line:#e8bc626e;
-  --champagne-fill:linear-gradient(150deg,#ffdf96 0%,#f3c65f 52%,#d9a23c 100%);
+  --champagne:#f5c451;
+  --champagne-light:#ffdd92;
+  --champagne-dark:#cc9739;
+  --champagne-outline:#f5c451ef;
+  --champagne-line:#eabc566e;
+  --champagne-fill:linear-gradient(150deg,#ffdc88 0%,#f5c451 52%,#dda131 100%);
 }
 
