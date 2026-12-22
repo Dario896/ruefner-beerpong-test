@@ -620,13 +620,36 @@ function achievementRowsFor(pid){
  if(training?.unbeatable||p&&Number(db.record?.[p.id])===5||p?.bestComCloud===5)got.add(27);
  return [...got].sort((a,b)=>a-b);
 }
-// Sprite positions match the 43 approved achievement motifs. Existing award rules remain unchanged.
+// Independently measured atlas rectangles: sheet, x, y, width, height.
+const AWARD_SHEET_SIZES=[[1263,1245],[1263,1246],[1261,1247],[1261,1247],[1261,1247],[1254,1254]];
+const AWARD_CROPS=[
+ [1,29,26,363,379],[1,449,37,350,354],[1,857,26,380,354],
+ [1,28,431,366,355],[1,415,460,417,306],[1,856,413,387,378],
+ [1,45,805,302,401],[1,409,821,408,392],[1,885,819,332,383],
+ [2,24,7,371,391],[2,430,43,403,336],[2,857,56,388,308],
+ [2,37,438,341,346],[2,430,430,386,350],[2,845,419,395,367],
+ [2,0,885,421,316],[2,468,804,291,415],[6,16,21,595,557],
+ [3,55,43,341,361],[3,505,22,245,371],[3,860,28,375,361],
+ [6,705,58,479,481],[3,440,478,368,289],[3,903,417,285,398],
+ [3,27,840,351,376],[3,412,820,403,370],[6,39,669,563,553],
+ [4,41,37,350,359],[4,432,99,387,260],[4,841,61,379,306],
+ [4,26,416,399,369],[4,447,418,354,366],[4,835,462,410,294],
+ [4,39,806,370,416],[4,445,836,362,368],[4,854,811,357,394],
+ [5,35,15,367,401],[5,448,51,383,369],[5,879,27,320,398],
+ [5,27,433,382,400],[5,439,480,383,326],[5,850,481,385,328],
+ [5,27,885,392,335]
+];
 function achievementGraphic(i){
- if(!Number.isInteger(i)||i<0||i>=43)return '';
- const revised={17:[0,0],21:[100,0],26:[0,100]}[i];
- const sheet=revised?6:Math.floor(i/9)+1;
- const [x,y]=revised||[(i%3)*50,(Math.floor(i/3)%3)*50];
- return `<span class="award-graphic award-sheet-${sheet}" style="--award-x:${x}%;--award-y:${y}%" aria-hidden="true"></span>`;
+ if(!Number.isInteger(i)||i<0||i>=AWARD_CROPS.length)return '';
+ const [sheet,x,y,w,h]=AWARD_CROPS[i];
+ const [sw,sh]=AWARD_SHEET_SIZES[sheet-1];
+ // Preserve the original scale, centre the full motif, and show only its own rectangular region.
+ const frame=Math.max(sw/(sheet===6?2:3),sh/(sheet===6?2:3),w+6,h+6);
+ const pct=n=>n.toFixed(5)+'%';
+ const style='--award-w:'+pct(100*w/frame)+';--award-h:'+pct(100*h/frame)
+  +';--award-sx:'+pct(100*sw/w)+';--award-sy:'+pct(100*sh/h)
+  +';--award-x:'+pct(100*x/(sw-w))+';--award-y:'+pct(100*y/(sh-h));
+ return `<span class="award-graphic award-sheet-${sheet}" style="${style}" aria-hidden="true"></span>`;
 }
 function achievementMarkup(pid){
  const earned=achievementRowsFor(pid);
@@ -1381,7 +1404,7 @@ function stats(){
 function rules(){const sections=[['Aufstellen','10 Becher in Pyramidenform (4–3–2–1), mittig und ca. 10 cm von der Tischkante.'],['Anspiel','Ein Team beginnt mit zwei Würfen. Bei Uneinigkeit: Schere, Stein, Papier.'],['Werfen','Pro Team zwei Bälle pro Runde. Der Ellenbogen bleibt hinter der Tischkante.'],['Abwehren','Nicht direkte Würfe dürfen abgewehrt werden; direkte Würfe nicht. Bälle im Becher dürfen nicht herausgeblasen werden.'],['Kombinationen','Zwei unterschiedliche Becher: beide weg und zwei neue Würfe. Derselbe Becher: Bombe, dieser und drei nächstgelegene Becher weg, danach zwei neue Würfe.'],['Trickshot','Kommt der Ball ohne Fremdeinwirkung über die Tischmitte zurück, gibt es einen Trickshot.'],['Death Cup','Triffst du einen bereits getroffenen, aber noch nicht ausgetrunkenen Becher, gewinnst du das Spiel sofort.'],['Eigentor','Triffst du versehentlich einen deiner eigenen Becher, muss dieser getrunken und vom Tisch entfernt werden.'],['Umfallende Becher','Noch nicht getroffener Becher: Muss nachgefüllt, getrunken und vom Tisch entfernt werden. Bereits getroffener Becher: Muss nachgefüllt und getrunken werden. Zusätzlich muss ein weiterer, noch nicht getroffener Becher vom Tisch entfernt werden.'],['On Fire','Trifft ein Spieler drei Würfe hintereinander, ist er «On Fire» und darf so lange weiterwerfen, bis er einen Wurf verfehlt.'],['Pants Down','Triffst du mit deinem ersten erfolgreichen Treffer den mittleren Becher, musst du deine Hose herunterlassen. Sie bleibt unten, bis du deinen nächsten Treffer erzielst.'],['Island','Steht ein gegnerischer Becher allein, darf vor dem Wurf Island angesagt werden. Treffer: Gegner wählt einen zusätzlichen Becher zum Entfernen. Fehlwurf oder falscher Becher: ein eigener Becher wird entfernt. Island kann mit Kombinationen und Bomben kombiniert werden.'],['Zusammenstellen','Einmal pro Spiel, zu Beginn eines regulären eigenen Wurfs – niemals während einer Kombination oder ihrer Zusatzwürfe. Bei 6 Bechern grosse Pyramide; 5 Full House (3 Varianten); 4 Vagina; 3 kleine Pyramide; 2 Paar (3 Varianten).'],['Trinken','Getroffene Becher werden ausgetrunken; die Originalregeln enthalten zusätzliche Zeit- und Strafbestimmungen.']];return `<div class="section"><h2 class="section-icon-title">${appIcon('rules')} Rüfner Beer Pong Reglement</h2><p class="muted">Kurzübersicht. Das vollständige Originaldokument liegt der App bei.</p></div>${sections.map(([h,p])=>`<details><summary>${h}</summary><p>${p}</p></details>`).join('')}<div class="panel"><a class="btn" style="display:inline-block;text-decoration:none" href="reglement.pdf" target="_blank" rel="noopener">${appIcon('rules')} Vollständiges Reglement (PDF)</a></div>`}
 window.history.replaceState({ruefnerView:'home'},'','#home');
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=gold-refinement-2').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=award-crops-3').catch(()=>{});
 
 // V2.8: Authentifizierte Rolle steuert die Online-Navigation, nicht das lokale Host-Profil.
 (async function syncOnlineNavigation(){
